@@ -29,7 +29,7 @@ sources:
   camps:
     repository: Ildourol/mod-twow-camps
     branch: main
-    pin: 5519eba9c377714e390b74ef194e97b3ea09c485
+    pin: 0729f43469463a2507f16fe86e4ebf41e2fcf85b
     cutoff: 5519eba9c377714e390b74ef194e97b3ea09c485
 
 # The server build checks the module configuration files and the module SQL it
