@@ -180,6 +180,104 @@ vmap.petLOS = 1
 
 mmap.enabled = 1
 
+# Navigation.Engine. The data and search that pathfinding uses (mmap.enabled switches both off). Read at startup.
+#     0 = Detour on the navmesh (mmaps/) (default)
+#     1 = the navigation grid (navgrid/ beside maps/: the client-rule grid that MoveMapGen --navGrid builds); the
+#         server's .map files must be the ones the grid was built from
+
+Navigation.Engine = 0
+
+# Navigation.CacheMode. Where the navigation grid's decoded blocks are kept. Read at startup.
+#     0 = one cache per thread that searches paths (map, motion and object update threads, the world thread)
+#     1 = one cache shared by all threads (default)
+
+Navigation.CacheMode = 1
+
+# Navigation.CacheBlocks. Decoded blocks of 16 x 16 cells per cache (about 3 KB each). Read at startup.
+#     Default: 32768 (about 100 MB)
+
+Navigation.CacheBlocks = 32768
+
+# Navigation.CreatureSearchLimit. The coarse nodes (clusters of 64 x 64 cells, 17 yd) a creature's path search may
+#     visit; a search that reaches it ends incomplete toward the target, as Detour's does at its node limit. Players
+#     and bots have Navigation.PlayerSearchLimit; GM commands are not limited. 0 = no limit.
+#     Default: 4096
+
+Navigation.CreatureSearchLimit = 4096
+
+# Navigation.PlayerSearchLimit. The coarse nodes a player's or bot's path search may visit; a search that reaches it
+#     ends at the coarse node it got nearest the target, incomplete, as Detour's partial path ends at its node nearest
+#     the target (TortoiseBots then asks again from there). 0 = no limit (16384 coarse nodes, then the piece searches
+#     toward the target).
+#     Default: 2048 (1.33 times the least that keeps every logged bot path Detour completes complete; a bot search that
+#     runs out of work takes about a quarter less time than with 4096)
+
+Navigation.PlayerSearchLimit = 2048
+
+# Navigation.CreatureWorkLimit, Navigation.PlayerWorkLimit. The work one path search (or walk query) may do, counted
+#     across all of its steps (locating the ends, the nearest reachable spot, the coarse and piece searches, a repair's
+#     cell search, the funnel and the points), in units of about 50 ns: a node or piece expansion 2 and 1 per link it
+#     reads, a cell expansion 8, a cell walked or examined 1, a block decoded 40. A search step that reaches the limit
+#     stops there and the path ends incomplete toward the target; placing the points may use a quarter more. The
+#     creature limit covers creatures, pets and walk queries, the player limit players and bots; GM commands are not
+#     limited. 0 = no limit. A player's or bot's coarse search takes at most half of its limit, so that the piece
+#     search toward the coarse node nearest the target keeps the rest.
+#     Default: 60000 for both (creatures: 1.12 times the most work a return home of 400 yd took whose path Detour also
+#     completes; players and bots: 1.18 times the most work a logged bot query took whose path Detour also completes,
+#     so every such path stays complete)
+
+Navigation.CreatureWorkLimit = 60000
+Navigation.PlayerWorkLimit = 60000
+
+# Navigation.QueryMemo. Results of recent path searches each thread keeps, by the search's inputs (start, end,
+#     filter, limits and options): a search repeated with the same inputs takes the stored result, which is the result
+#     the search would give again, since the navigation grid does not change while the server runs (a search the work
+#     limit stopped may stop a little elsewhere when repeated, since a decoded block counts as work). 0 = none.
+#     A slot holds one path (up to 256 points, about 3 KB); the bots' searches all run in the world thread.
+#     Default: 1024
+
+Navigation.QueryMemo = 1024
+
+# Navigation.QueryLog, Navigation.QueryLogIncomplete. Write one line per path search to navquery.log in the logs
+#     folder: every search of at least QueryLog microseconds or with a repair, and with QueryLogIncomplete every
+#     player's or bot's search that does not reach its end (the start, end, filter, limits, result, work per step,
+#     time per step, wall and thread CPU time). For measurements only. 0 turns them off.
+#     Default: 0, 0
+
+Navigation.QueryLog = 0
+Navigation.QueryLogIncomplete = 0
+
+# Navigation.WanderStepLimit. The largest rise onto a model (furniture, objects) a wandering creature steps up, yd.
+#     0 = off: wandering creatures follow the client's step rule like every other move (default)
+
+Navigation.WanderStepLimit = 0
+
+# Navigation.VerifyTiles. Check every tile's crc32 against the map index and every link across a tile edge when a
+#     map's navigation grid loads (it then reads all of the map's files once). Read at startup.
+#     Default: 1
+
+Navigation.VerifyTiles = 1
+
+# Navigation.DetourForModules. With the navigation grid, also load the Detour navmesh for modules that call Detour
+#     themselves (TortoiseBots until it uses the navigation interface). Read at startup.
+#     Default: 0
+
+Navigation.DetourForModules = 0
+
+# Navigation.StatsInterval. Seconds between the lines of timing counters in navstats.log in the logs folder: the work
+#     time of every map and world update, the time of every path search and walk query (both engines), the process's
+#     CPU time and memory, and the navigation grid's counters. For measurements only. 0 turns them off.
+#     Default: 0
+
+Navigation.StatsInterval = 0
+
+# Navigation.SlowTickLog. With Navigation.StatsInterval on, a "W" line in navstats.log for every world update of at
+#     least this many ms: its start, its times, the path searches and walk queries the world thread made in it, and the
+#     units whose path searches took the most of it. For measurements only. 0 turns it off.
+#     Default: 0
+
+Navigation.SlowTickLog = 0
+
 # Collision.Models.Unload. Free model when no one uses it anymore.
 
 Collision.Models.Unload = 1
@@ -1743,6 +1841,19 @@ Rate.RespecMaxMultiplier = 1
 # Rate.RespecMinMultiplier. Once the player exceeds this multiplier value, they can never drop below it again.
 
 Rate.RespecMinMultiplier = 2
+
+# Barbershop.Cost.Base. A barbershop change costs level * level * this, in copper,
+# before the percentages below. 5 gives 5c at level 1, 5s at 10 and 1g 80s at 60
+# for a new style. 0 makes the barbershop free.
+
+Barbershop.Cost.Base = 5
+
+# Barbershop.Cost.Style, .Color, .FacialHair. The percentage of the base charged
+# for each change. A colour change is charged only when the style stays the same.
+
+Barbershop.Cost.Style = 100
+Barbershop.Cost.Color = 50
+Barbershop.Cost.FacialHair = 75
 
 # Rate.Reputation.Gain. Reputation Gain rate.
 

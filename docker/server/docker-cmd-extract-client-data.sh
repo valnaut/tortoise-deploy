@@ -4,8 +4,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Runs the client data extractors with the options of Tortoise-WoW's own
-# extraction script:
-# https://github.com/tortoise-wow/tortoise-wow/blob/10393426efe4bbe1de3a31fd071ca36fae358bb6/tools/BuildEverything.bat
+# extraction script, and also builds the navigation grid (`navgrid/`):
+# https://github.com/mserajnik/tortoise-wow/blob/8c836ef05ead6e577cd072f8f574c39f3e9b6935/tools/BuildEverything.bat
 # This likely matches what Turtle WoW ran. Besides, `vmapextractor -l` breaks
 # the MMaps in places, and `mapextractor -f 0` makes terrain heights barely
 # more precise, so both options are omitted. `--force` skips the prompt about
@@ -55,7 +55,7 @@ fi
 cd "$client_data_dir"
 
 if [ "$force" = false ]; then
-  if [ -d "$extracted_data_dir/dbc" ] || [ -d "$extracted_data_dir/maps" ] || [ -d "$extracted_data_dir/mmaps" ] || [ -d "$extracted_data_dir/vmaps" ]; then
+  if [ -d "$extracted_data_dir/dbc" ] || [ -d "$extracted_data_dir/maps" ] || [ -d "$extracted_data_dir/mmaps" ] || [ -d "$extracted_data_dir/navgrid" ] || [ -d "$extracted_data_dir/vmaps" ]; then
     echo "[tortoise-deploy]: The extracted data directory '$extracted_data_dir' already contains extracted data. Continue with the extraction, which overwrites the old data? [Y/n]"
 
     if ! read -r choice; then
@@ -70,7 +70,7 @@ if [ "$force" = false ]; then
 fi
 
 # Remove the output of an earlier run.
-rm -rf ./Buildings ./dbc ./maps ./mmaps ./vmaps
+rm -rf ./Buildings ./dbc ./maps ./mmaps ./navgrid ./solids ./vmaps
 
 "$extractors_dir/mapextractor" || extraction_failed
 # `mapextractor` also returns 0 when it cannot write into the working
@@ -96,16 +96,33 @@ if [ "$movemap_status" -gt 1 ]; then
   extraction_failed
 fi
 
+# Build the navigation grid (`Navigation.Engine = 1`), keeping small or
+# enclosed areas with creature spawns when `spawns.txt` is present.
+set -- \
+  --silent \
+  --navGrid navgrid \
+  --offMeshInput "$extractors_dir/offmesh.txt" \
+  --settingsInput "$extractors_dir/mmapSettings.txt"
+if [ -f "$extracted_data_dir/spawns.txt" ]; then
+  set -- "$@" --spawns "$extracted_data_dir/spawns.txt"
+fi
+movemap_status=0
+"$extractors_dir/MoveMapGen" "$@" || movemap_status=$?
+if [ "$movemap_status" -gt 1 ]; then
+  extraction_failed
+fi
+
 # Remove what the server does not need.
-rm -rf ./Buildings
+rm -rf ./Buildings ./navgrid/report ./navgrid/stage ./solids
 
 # Replace only what the extractors produce, so files such as `.gitkeep` stay.
 rm -rf \
   "$extracted_data_dir/dbc" \
   "$extracted_data_dir/maps" \
   "$extracted_data_dir/mmaps" \
+  "$extracted_data_dir/navgrid" \
   "$extracted_data_dir/vmaps"
 
 # `dbc/` moves last. After an interrupted move, the DBC files are missing, and
 # the server refuses to start.
-mv ./maps ./mmaps ./vmaps ./dbc "$extracted_data_dir/"
+mv ./maps ./mmaps ./navgrid ./vmaps ./dbc "$extracted_data_dir/"

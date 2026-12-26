@@ -9,9 +9,9 @@ primary-source: core
 # updating the local copies, set it to the commit a failing check suggests.
 sources:
   core:
-    repository: tortoise-wow/tortoise-wow
-    branch: main
-    pin: d9bbcd598a98a41fbf39cae5d630dd72b790d10f
+    repository: mserajnik/tortoise-wow
+    branch: pre-hardfork
+    pin: 8c836ef05ead6e577cd072f8f574c39f3e9b6935
     cutoff: 7efe82e09c2dfa7d00b96dd20eb12e0496f4ab61
   # An unmodified mirror of https://gitlab.com/tortoisebots/TortoiseBots,
   # because docker-deploy-workflows currently supports only GitHub repositories
@@ -125,6 +125,7 @@ images:
     dockerfile: docker/server/Dockerfile
     tags: ["{variant}-{commit:core}", "{variant}"]
     build-args:
+      TORTOISE_REPOSITORY_URL: "{url:core}"
       TORTOISE_REVISION: "{commit:core}"
       TORTOISE_FAIL_ON_PATCH_ERROR: "1"
       TORTOISE_MODULES: "{var:modules}"
@@ -143,6 +144,7 @@ images:
     dockerfile: docker/database/Dockerfile
     tags: ["{variant}-{commit:core}", "{variant}"]
     build-args:
+      TORTOISE_REPOSITORY_URL: "{url:core}"
       TORTOISE_REVISION: "{commit:core}"
       TORTOISE_MIGRATION_EDITS: "{migration-edits}"
     oci:

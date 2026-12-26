@@ -204,7 +204,7 @@ correction_source_repository() {
   local source_name="$1"
 
   case "$source_name" in
-    core) printf 'tortoise-wow/tortoise-wow' ;;
+    core) printf 'mserajnik/tortoise-wow' ;;
     tortoisebots) printf 'mserajnik/TortoiseBots' ;;
     *) tortoise_fail "The list of migration edits in this image is damaged (unknown source '$source_name'). Report it:
 https://github.com/mserajnik/tortoise-deploy/issues" ;;

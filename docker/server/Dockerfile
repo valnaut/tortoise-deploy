@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 ARG DEBIAN_FRONTEND=noninteractive
-ARG TORTOISE_REPOSITORY_URL=https://github.com/tortoise-wow/tortoise-wow.git
-ARG TORTOISE_REVISION=main
+ARG TORTOISE_REPOSITORY_URL=https://github.com/mserajnik/tortoise-wow.git
+ARG TORTOISE_REVISION=pre-hardfork
 ARG TORTOISE_MODULES=
 ARG TORTOISE_MODULE_CONFIGS=
 ARG TORTOISE_MODULE_SQL_MODULES=
